@@ -1,0 +1,70 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+/// @title SimpleToken - Minimal ERC20-like token for internship task
+/// @author CODTECH (adapted)
+contract SimpleToken {
+    string public name;
+    string public symbol;
+    uint8 public decimals = 18;
+    uint256 public totalSupply;
+
+    mapping(address => uint256) public balanceOf;
+    mapping(address => mapping(address => uint256)) public allowance;
+
+    // Events
+    event Transfer(address indexed from, address indexed to, uint256 value);
+    event Approval(address indexed owner, address indexed spender, uint256 value);
+
+    /// @notice Constructor - mints initial supply to deployer
+    /// @param _name Token name
+    /// @param _symbol Token symbol
+    /// @param _initialSupply Initial supply in whole tokens (not wei). Example: pass 1000 for 1000 tokens.
+    constructor(string memory _name, string memory _symbol, uint256 _initialSupply) {
+        name = _name;
+        symbol = _symbol;
+        // scale by decimals
+        uint256 scaled = _initialSupply * (10 ** uint256(decimals));
+        totalSupply = scaled;
+        balanceOf[msg.sender] = scaled;
+        emit Transfer(address(0), msg.sender, scaled);
+    }
+
+    /// @notice Transfer tokens to another address
+    function transfer(address _to, uint256 _value) external returns (bool) {
+        require(_to != address(0), "Transfer to zero address");
+        require(balanceOf[msg.sender] >= _value, "Insufficient balance");
+
+        balanceOf[msg.sender] -= _value;
+        balanceOf[_to] += _value;
+
+        emit Transfer(msg.sender, _to, _value);
+        return true;
+    }
+
+    /// @notice Approve spender to spend tokens on sender's behalf
+    function approve(address _spender, uint256 _value) external returns (bool) {
+        allowance[msg.sender][_spender] = _value;
+        emit Approval(msg.sender, _spender, _value);
+        return true;
+    }
+
+    /// @notice Transfer tokens from one address to another (requires allowance)
+    function transferFrom(address _from, address _to, uint256 _value) external returns (bool) {
+        require(_to != address(0), "Transfer to zero address");
+        require(balanceOf[_from] >= _value, "Insufficient balance of from");
+        require(allowance[_from][msg.sender] >= _value, "Allowance exceeded");
+
+        balanceOf[_from] -= _value;
+        balanceOf[_to] += _value;
+        allowance[_from][msg.sender] -= _value;
+
+        emit Transfer(_from, _to, _value);
+        return true;
+    }
+
+    /// @notice Optional helper to check token balance in human-friendly units
+    function balanceOfHuman(address _addr) external view returns (uint256) {
+        return balanceOf[_addr] / (10 ** uint256(decimals));
+    }
+}
