@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+import "@openzeppelin/contracts/token/ERC20/ERC20.sol";
+
+/// @title CODTECH Internship Token (CIT)
+/// @notice Custom ERC-20 token for Internship Task-2
+contract CODTECHToken is ERC20 {
+    constructor(uint256 initialSupply) ERC20("CODTECH Internship Token", "CIT") {
+        // Mint initial supply to deployer
+        _mint(msg.sender, initialSupply * 10 ** decimals());
+    }
+}
